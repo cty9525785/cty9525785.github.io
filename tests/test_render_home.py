@@ -137,26 +137,28 @@ class RenderHomeTest(unittest.TestCase):
 
     def test_hero(self):
         hero = section(self.page, "hero")
-        # Tianyu chose this tagline (2026-10-30).
-        self.assertIn("<h1>I design robotic structures, <span>from simulation to working hardware.</span></h1>", hero)
         # Tianyu chose intro A (2026-10-30): the photo large on the left with the three links under it, and name,
-        # role, headline and bio on the right.
+        # role, headline and bio on the right. Then (2026-11-30): "i checked other researcher's website and none has
+        # sologan like I design robotic structures, from simulation to working hardware. i feel this sentence sounds
+        # weird". As on those sites the name is the page's heading, the role under it, then the bio; no slogan.
         side = re.search(r'<div class="side">(.*?)</div>', hero, re.S).group(1)
         self.assertEqual([(t.get("class"), t.get("src"), t.get("alt")) for t in tags(side, "img")],
                          [("portrait", "assets/img/photo.jpg", "Photo of Tianyu Chen")])
         self.assertIn('<p class="links">', side)
         about = re.search(r'<div class="about">(.*?)</div>', hero, re.S).group(1)
-        # Tianyu (2026-10-31, on a phone): "Bristol robotic lab in a new line". The role reads as one line on wider
-        # screens; on a phone the comma goes and the lab takes the next line (home.css).
-        self.assertIn('<p class="who"><b>Tianyu Chen</b><span class="role">Research Associate<span class="at">, </span>'
-                      '<span class="place">Bristol Robotics Laboratory</span></span></p>', about)
+        # Tianyu (2026-10-31, on a phone): "Bristol robotic lab in a new line": the comma goes and the lab takes the
+        # next line (home.css). Since the slogan went (2026-11-30) that holds at every width, so the text beside the
+        # photo stays tall enough for the buttons under the photo to end level with the bio's last line.
+        self.assertIn('<h1>Tianyu Chen</h1>\n    <p class="role">Research Associate<span class="at">, </span>'
+                      '<span class="place">Bristol Robotics Laboratory</span></p>\n    <div class="bio" id="bio">', about)
+        self.assertEqual(len(re.findall(r"<h1[ >]", self.page)), 1)
+        for words in ("I design", "working hardware", 'class="who"'):
+            self.assertNotIn(words, hero)
         css = (ROOT / "assets" / "css" / "home.css").read_text(encoding="utf-8")
-        phone = css_rules(css.split("@media (max-width: 860px) {")[1].split("\n}")[0])
-        self.assertIn("display: none", last_rule(phone, ".who .at"))
-        self.assertIn("display: block", last_rule(phone, ".who .place"))
-        self.assertEqual(last_rule(css_rules(outside_media(css)), ".who .at"), "")  # wider screens keep the comma
-        self.assertIn("<h1>", about)
-        self.assertIn('<div class="bio" id="bio">', about)
+        anywhere = css_rules(outside_media(css))
+        self.assertIn("display: none", last_rule(anywhere, ".hero .role .at"))
+        self.assertIn("display: block", last_rule(anywhere, ".hero .role .place"))
+        self.assertNotIn(".who", css)
         # Tianyu (2026-10-30): the bio in two paragraphs, Bristol now and the PhD before, the second starting
         # "Previously, I did my PhD at ...".
         bio = re.search(r'<div class="bio" id="bio">(.*?)</div>', hero, re.S).group(1)
@@ -191,13 +193,20 @@ class RenderHomeTest(unittest.TestCase):
         css = (ROOT / "assets" / "css" / "home.css").read_text(encoding="utf-8")
         wide = re.search(r"@media \(min-width: 1080px\) \{(.*?)\n\}", css, re.S).group(1)
         self.assertRegex(wide, r"\.hero \{[^}]*grid-template-columns: 264px minmax\(0, 1fr\)")
-        self.assertRegex(wide, r"\.portrait \{[^}]*width: 264px;[^}]*height: 264px")
         self.assertRegex(wide, r"\.bio \{[^}]*max-width: none")
         self.assertRegex(wide, r"\.bio \{[^}]*font-size: 19px")
-        self.assertRegex(wide, r"\.who b \{[^}]*font-size: 22px")
+        # The name is the heading since the slogan went (Tianyu, 2026-11-30), at the slogan's sizes, the role under it.
+        self.assertRegex(wide, r"\n  h1 \{[^}]*font-size: 40px")
+        self.assertRegex(wide, r"\.hero \.role \{[^}]*font-size: 19px")
         # Tianyu: the LinkedIn button and the bio's last line "should align. maybe make my headshot smaller a bit?"
-        # The photo column (264 px photo, buttons) is shorter than the text and stretches to its height, with the
-        # photo at the top and the buttons at the foot, 4 px up to meet the letters rather than the line's bottom.
+        # The photo column (photo, buttons) is shorter than the text and stretches to its height, with the photo at
+        # the top and the buttons at the foot, 4 px up to meet the letters rather than the line's bottom. Without the
+        # slogan the text is shorter, so the photo is too: 232 px over the buttons' 264 on a wide screen, 212 over 240
+        # below it, the largest that still end level, measured in Edge at 861 to 1440 px wide (2026-11-30).
+        self.assertRegex(wide, r"\.portrait \{[^}]*width: 232px;[^}]*height: 232px")
+        portrait = last_rule(css_rules(outside_media(css)), ".portrait")
+        for needed in ("width: 212px", "height: 212px", "margin: 0 auto"):
+            self.assertIn(needed, portrait)
         side = [body for selectors, body in rules if ".hero .side" in selectors][0]
         for needed in ("display: flex", "flex-direction: column", "justify-content: space-between",
                        "align-self: stretch", "padding-bottom: 4px"):
@@ -238,7 +247,8 @@ class RenderHomeTest(unittest.TestCase):
         rules = css_rules((ROOT / "assets" / "css" / "home.css").read_text(encoding="utf-8"))
         portrait = [body for selectors, body in rules if ".portrait" in selectors]
         widths = [int(re.search(r"width: (\d+)px", body).group(1)) for body in portrait if "width:" in body]
-        self.assertGreaterEqual(widths[0], 240)  # the base rule; the phone rule follows it
+        # The base rule, 212 px since the slogan went (test_hero_layout); the wide and phone rules follow it.
+        self.assertGreaterEqual(widths[0], 212)
         self.assertGreaterEqual(min(widths), 112)
         self.assertIn("border-radius: 50%", portrait[0])
         # Tianyu (2026-10-31): "On the phone view can you put my photo to be centered instead of left aligned".
@@ -246,11 +256,12 @@ class RenderHomeTest(unittest.TestCase):
         phone = css_rules(css.split("@media (max-width: 860px) {")[1].split("\n}")[0])
         self.assertIn("justify-self: center", last_rule(phone, ".portrait"))
         # Then "i think the two blank areas should be same thickness": above the photo and between it and the name.
-        # Measured at 390 px: 24 px from the header to the photo, 26.5 px from the photo to the name's letters (the
-        # 18 px name has 2.5 px more above its letters than its 16 px margin). The margin takes the 2.5 px off.
+        # Measured at 390 px (2026-11-30): 24 px from the header to the photo; the name, now the 28 px heading, has
+        # its letters 5.5 px below its box's top, so the photo's 18.5 px margin makes the 24 px again.
         self.assertIn("padding-top: 24px", last_rule(phone, ".hero"))
-        self.assertIn("margin-bottom: 13.5px", last_rule(phone, ".portrait"))
-        self.assertIn("text-align: center", last_rule(phone, ".who"))  # then "Also my name and role to be centered"
+        self.assertIn("margin-bottom: 18.5px", last_rule(phone, ".portrait"))
+        for selector in (".hero h1", ".hero .role"):  # then "Also my name and role to be centered"
+            self.assertIn("text-align: center", last_rule(phone, selector), selector)
 
     def test_hero_placeholders(self):
         pending = replace(self.site, photo="assets/img/photo-placeholder.svg",
@@ -803,13 +814,10 @@ class RenderHomeTest(unittest.TestCase):
         self.assertEqual(accent, "#c2410c")
         self.assertGreaterEqual(contrast(accent, "#ffffff"), 4.5)
         self.assertNotIn("#2563eb", css)
-        # The headline's two clauses on their own lines, the second in the accent, larger on a wide screen.
+        # The slogan's second clause was in the accent until the slogan went (Tianyu, 2026-11-30); the intro keeps
+        # the orange in its links' underlines.
         rules = css_rules(outside_media(css))
-        clause = last_rule(rules, ".hero h1 span")
-        self.assertIn("display: block", clause)
-        self.assertIn("color: var(--accent)", clause)
-        wide = css_rules(css.split("@media (min-width: 1080px) {")[1].split("\n}")[0])
-        self.assertIn("font-size: min(40px, 3.6vw)", last_rule(wide, "h1"))
+        self.assertEqual(last_rule(rules, ".hero h1 span"), "")
         # The Experience page's draft mark stays inline.
         self.assertEqual(last_rule(rules, "h1 span"), "")
         self.assertIn("text-decoration-color: var(--orange)", last_rule(rules, ".bio a"))
@@ -1109,7 +1117,15 @@ class RenderHomeTest(unittest.TestCase):
         # LinkedIn, Slack and Teams build a link's preview card from these tags (Tianyu asked for a thumbnail).
         meta = {t.get("property") or t.get("name"): t.get("content") for t in tags(self.page, "meta")}
         self.assertEqual(meta["og:title"], "Tianyu Chen")
-        self.assertEqual(meta["og:description"], self.site.tagline)
+        # With the slogan gone (Tianyu, 2026-11-30), search results and previews quote the bio's first paragraph.
+        first = ("At the Bristol Robotics Laboratory, University of Bristol, I work in the VIVO Hub for Enhanced "
+                 "Independent Living on electrostatic actuators, a lightweight replacement for the bulky motors and "
+                 "pneumatic systems in exosuits.")
+        self.assertEqual((meta["description"], meta["og:description"]), (first, first))
+        # The card shows the name, the role, the address, the photo and four pictures of the work.
+        for page in (self.page, self.pubs, self.xp):
+            alt = [t.get("content") for t in tags(page, "meta") if t.get("property") == "og:image:alt"]
+            self.assertEqual(alt, ["Tianyu Chen, Research Associate, Bristol Robotics Laboratory"])
         self.assertEqual(meta["og:url"], "https://tianyuchen.com/")
         self.assertEqual(meta["og:image"], "https://tianyuchen.com/assets/img/social-card.jpg")
         self.assertEqual((meta["og:image:width"], meta["og:image:height"]), ("1200", "630"))

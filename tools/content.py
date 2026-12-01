@@ -194,7 +194,6 @@ class Talk:
 @dataclass
 class Site:
     name: str
-    tagline: str
     bio: str
     photo: str
     links: dict[str, str]
@@ -225,7 +224,7 @@ def _check(ok: bool, message: str) -> None:
 def load_site(path: Path) -> Site:
     data = _read(path)
     try:
-        site = Site(data["name"], data["tagline"], data["bio"], data["photo"], dict(data["links"]),
+        site = Site(data["name"], data["bio"], data["photo"], dict(data["links"]),
                     data.get("bio_status", "draft"), data.get("url", ""), data.get("role", ""),
                     [Topic(**t) for t in data.get("topic", [])], [Role(**r) for r in data.get("experience", [])],
                     [Degree(**d) for d in data.get("education", [])], [SkillGroup(**g) for g in data.get("skills", [])],
@@ -406,7 +405,7 @@ def placeholders(site: Site, papers: list[Paper], others: list[OtherPub]) -> lis
         if isinstance(value, str) and value.startswith(PLACEHOLDER):
             found.append(path)
 
-    for name in ("name", "tagline", "bio", "photo"):
+    for name in ("name", "bio", "photo"):
         check(f"site.{name}", getattr(site, name))
     for key, value in site.links.items():
         check(f"site.links.{key}", value)

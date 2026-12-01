@@ -158,7 +158,7 @@ svg {
 }
 
 /* Hero */
-/* The round photo with the contact buttons under it, beside the name, headline and bio (Tianyu chose option A). */
+/* The round photo with the contact buttons under it, beside the name, role and bio (Tianyu chose option A). */
 .hero {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
@@ -168,10 +168,13 @@ svg {
   padding-bottom: 40px;
 }
 
+/* Centered over the buttons, and a little narrower than them since the slogan went (Tianyu, 2026-11-30): the
+   largest photo whose column still ends level with the shorter text (.hero .side). */
 .portrait {
   display: block;
-  width: 240px;
-  height: 240px;
+  width: 212px;
+  height: 212px;
+  margin: 0 auto;
   border-radius: 50%;
   object-fit: cover;
   box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
@@ -200,35 +203,32 @@ svg {
   height: 36px;
 }
 
-.who {
-  margin: 4px 0 14px;
-  font-size: 15px;
-  line-height: 1.45;
-  color: #5e6e85;
-}
-
-.who b,
-.who .role {
-  display: block;
-}
-
-.who b {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
+/* The name heads the page, as on other researchers' sites (Tianyu, 2026-11-30: no slogan), the role close under it
+   and the bio after a wider gap. */
 h1 {
-  margin: 0 0 18px;
+  margin: 0 0 6px;
   font-size: 32px;
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.025em;
 }
 
-.hero h1 span {
+.hero .role {
+  margin: 0 0 18px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #5e6e85;
+}
+
+/* The lab on a line of its own, without the comma: first on phones (Tianyu: "Bristol robotic lab in a new line"),
+   and at every width since the slogan went, which keeps the text tall enough for the buttons to end level with it. */
+.hero .role .at {
+  display: none;
+}
+
+.hero .role .place {
   display: block;
-  color: var(--accent);
 }
 
 .bio {
@@ -312,28 +312,28 @@ h1 {
 /* On a wide screen the bio's 36em left a blank strip in its 800 px column (Tianyu: "why it feels a bit blank on
    this side"): the photo grows and the bio fills the column, so the intro reaches the right edge like the menu and
    the slideshow. At 19 px its lines stay near 75 characters. The photo stays small enough for its column to end
-   level with the text (nine lines, 451 px). */
+   level with the text: the name, the role's two lines and nine lines of bio, 417 px (2026-11-30). */
 @media (min-width: 1080px) {
   .hero {
     grid-template-columns: 264px minmax(0, 1fr);
     gap: 80px;
   }
 
-  /* Each clause on one line, down to the narrowest screen of this size. */
   h1 {
-    margin-bottom: 20px;
-    font-size: min(40px, 3.6vw);
-    line-height: 1.12;
+    margin-bottom: 8px;
+    font-size: 40px;
+    line-height: 1.1;
     letter-spacing: -0.03em;
   }
 
-  .portrait {
-    width: 264px;
-    height: 264px;
+  .hero .role {
+    margin-bottom: 22px;
+    font-size: 19px;
   }
 
-  .who b {
-    font-size: 22px;
+  .portrait {
+    width: 232px;
+    height: 232px;
   }
 
   .bio {
@@ -1103,8 +1103,8 @@ footer .contact a {
     padding-bottom: 28px;
   }
 
-  /* The intro's two columns open into one: the photo, the name, the headline, the buttons, then the bio, which
-     shows four lines until "Read more", so the first screen reaches the research. */
+  /* The intro's two columns open into one: the photo, the name, the role, the buttons, then the bio, which shows
+     four lines until "Read more", so the first screen reaches the research. */
   .hero .side,
   .hero .about {
     display: contents;
@@ -1115,25 +1115,20 @@ footer .contact a {
     justify-self: center;  /* Tianyu: "put my photo to be centered instead of left aligned" */
     width: 112px;
     height: 112px;
-    margin-bottom: 13.5px;  /* 24 px to the name's letters, as from the header to the photo */
+    margin-bottom: 18.5px;  /* 24 px to the name's letters, as from the header to the photo */
   }
 
-  .who {
-    order: 1;
-    text-align: center;  /* under the photo (Tianyu: "Also my name and role to be centered") */
-  }
-
-  /* The lab on a line of its own, without the comma (Tianyu: "Bristol robotic lab in a new line"). */
-  .who .at {
-    display: none;
-  }
-
-  .who .place {
-    display: block;
-  }
-
+  /* Under the photo, the name and role centered (Tianyu: "Also my name and role to be centered"). */
   .hero h1 {
+    order: 1;
+    text-align: center;
+  }
+
+  .hero .role {
     order: 2;
+    margin-bottom: 22px;
+    font-size: 16px;
+    text-align: center;
   }
 
   /* The four buttons sit two by two, each its finger's size, and show only their last word: "Google Scholar"

@@ -316,7 +316,7 @@ class ContentTest(unittest.TestCase):
         )
 
     def test_placeholders(self):
-        site = Site("Tianyu Chen", "Tagline.", "TODO: bio", "assets/img/x.svg",
+        site = Site("Tianyu Chen", "TODO: bio", "assets/img/x.svg",
                     {"email": "TODO: address", "cv": "files/cv.pdf"})
         self.assertEqual(placeholders(site, [], []), ["site.bio", "site.links.email"])
         other = OtherPub("x", ["T. Chen"], 1, "T", "C", "10.1/z", "TODO: line", "draft", "TODO: PDF")

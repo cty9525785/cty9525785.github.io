@@ -4,7 +4,8 @@ url = "https://tianyuchen.com"  # the site's own address, for link previews
 # GoatCounter's count address, https://CODE.goatcounter.com/count (Tianyu chose GoatCounter and made the site
 # cty9525785, 2026-10-30); while empty, nothing is counted.
 goatcounter = "https://cty9525785.goatcounter.com/count"
-tagline = "I design robotic structures, from simulation to working hardware."
+# No slogan (Tianyu, 2026-11-30: other researchers' sites have none, and it "sounds weird"): the name heads the page,
+# and search results and link previews quote the bio's first paragraph.
 # Drafted from Tianyu’s academic CV and confirmed by Tianyu; split into two paragraphs and reworded with Tianyu
 # (2026-10-30). [label](https://...) makes a link, and a blank line starts a new paragraph.
 bio = """

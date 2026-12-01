@@ -327,12 +327,16 @@ def _row_authors(paper: Paper | OtherPub) -> str:
     return authors + (" (†&nbsp;equal contribution)" if paper.equal_contribution else "")
 
 
-def _headline(tagline: str) -> str:
-    """The tagline, its part after the first comma set lighter: "I design and build robots, <span>guided by ...</span>"."""
-    if _is_placeholder(tagline):
-        return _text_or_placeholder(tagline)
-    head, comma, rest = tagline.partition(", ")
-    return f"{esc(head)}{comma}<span>{esc(rest)}</span>" if comma else esc(tagline)
+def _description(site: Site) -> str:
+    """What search results and link previews quote for Home, since the site has no slogan (Tianyu, 2026-11-30): the
+    bio's first paragraph, its links as plain words."""
+    first = re.split(r"\n\s*\n", site.bio.strip())[0]
+    return " ".join(LINK.sub(r"\1", first).split())
+
+
+def _card_alt(site: Site) -> str:
+    """The link preview card's alternative text: the name and role written on it."""
+    return f"{site.name}, {site.role}" if site.role else site.name
 
 
 # The menu's tabs, each a page of its own (Tianyu: "i would expect all the tabs has their own page"); the CV follows.
@@ -362,14 +366,15 @@ def _button_label(label: str) -> str:
 
 def _hero(site: Site) -> str:
     """The intro Tianyu chose (2026-10-30, option A): the photo large and round with the contact buttons under it;
-    beside them the name, role, headline and bio. A blank line in the bio starts a new paragraph."""
+    beside them the name as the page's heading, the role and the bio, with no slogan, as on other researchers' sites
+    (Tianyu, 2026-11-30). A blank line in the bio starts a new paragraph."""
     bio = _text_or_placeholder(site.bio) if _is_placeholder(site.bio) else _with_links(site.bio) + _badge(site.bio_status)
     paragraphs = "".join(f"<p>{text}</p>" for text in re.split(r"\n\s*\n", bio.strip()))
     # The role's place, after its first comma, takes a line of its own on a phone (Tianyu: "Bristol robotic lab in a
     # new line"); wider screens show the role as written.
     title, _, place = site.role.partition(", ")
     place = f'<span class="at">, </span><span class="place">{esc(place)}</span>' if place else ""
-    role = f'<span class="role">{esc(title)}{place}</span>' if site.role else ""
+    role = f'    <p class="role">{esc(title)}{place}</p>\n' if site.role else ""
     buttons = "".join(_link(key, site.links[key], ICONS[key] + _button_label(label),
                             "btn primary" if key == "email" else "btn")
                       for key, label in CONTACTS if key in site.links)
@@ -379,8 +384,8 @@ def _hero(site: Site) -> str:
             f'    <p class="links">{buttons}</p>\n'
             '  </div>\n'
             '  <div class="about">\n'
-            f'    <p class="who"><b>{esc(site.name)}</b>{role}</p>\n'
-            f'    <h1>{_headline(site.tagline)}</h1>\n'
+            f'    <h1>{esc(site.name)}</h1>\n'
+            f'{role}'
             f'    <div class="bio" id="bio">{paragraphs}</div>'
             '<button type="button" class="bio-more" aria-expanded="false" aria-controls="bio">Read more</button>\n'
             '  </div>\n'
@@ -651,7 +656,8 @@ def render_home(site: Site, papers: list[Paper], others: list[OtherPub], news: l
         page_title=esc(_home_title(site)),
         person_data=_person_data(site),
         site_url=esc(site.url),
-        tagline_text=esc(site.tagline),
+        description=esc(_description(site)),
+        card_alt=esc(_card_alt(site)),
         nav=_nav(site),
         hero=hero,
         highlights=highlights,
@@ -669,7 +675,7 @@ def _page(site: Site, page: str, title: str, description: str, main: str, script
         **_font_loading(_sans_fonts(main)),
         name=esc(site.name),
         site_url=esc(site.url),
-        tagline_text=esc(site.tagline),
+        card_alt=esc(_card_alt(site)),
         page=page,
         title=esc(title),
         description=esc(description),

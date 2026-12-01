@@ -212,6 +212,15 @@ class SiteTest(unittest.TestCase):
             for banned in ("location.href =", "location.search =", "location.replace(", "location.assign(", "setTimeout"):
                 self.assertNotIn(banned, script, name)
 
+    def test_no_slogan(self):
+        # Tianyu (2026-11-30): none of the researchers' sites they checked had a slogan, and theirs "sounds weird".
+        # Gone from every page, from what search results and link previews quote, and from the site's settings.
+        for path in pages():
+            page = path.read_text(encoding="utf-8")
+            for words in ("I design robotic structures", "working hardware"):
+                self.assertNotIn(words, page, path.relative_to(ROOT).as_posix())
+        self.assertNotIn("tagline", (ROOT / "content" / "site.toml").read_text(encoding="utf-8"))
+
     def test_shipped_fonts_carry_their_license(self):
         # The SIL Open Font License asks that its text travel with every copy of the font.
         for font in (ROOT / "assets").rglob("*"):
