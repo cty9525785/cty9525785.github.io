@@ -98,17 +98,23 @@ year = "2017"
 degree = "B.E., Engineering Mechanics"
 school = "Northwestern Polytechnical University"
 
+# The first two groups broadened to balance the third (Tianyu, 2026-12-04), from facts on Tianyu's CVs.
 [[skills]]
 name = "Simulation"
-items = ["Abaqus", "Python", "MATLAB"]
+items = ["Abaqus (Standard and Explicit)", "Large deformation and contact", "User subroutines (UMAT)",
+         "Inverse design", "Python, MATLAB, Fortran, C"]
 
 [[skills]]
 name = "Design and fabrication"
-items = ["SolidWorks", "Rhino", "FDM and SLA 3D printing"]
+items = ["SolidWorks", "Rhino", "FreeCAD and AutoCAD", "Multi-material FDM printing", "SLA printing"]
 
+# Tianyu (2026-12-04): the hardware "seems too limited and too specific". Capabilities, not part names, from the
+# hardware CV Tianyu edited (Mechatronics & control; Test & measurement) and the Bristol work; no I2C or Modbus here
+# (Tianyu's call, 2026-10-30).
 [[skills]]
-name = "Robot hardware"
-items = ["Raspberry Pi", "Solenoid valves and vacuum pumps"]
+name = "Mechatronics and testing"
+items = ["Pneumatic and vacuum control", "Raspberry Pi control in Python", "Sensors and data acquisition",
+         "Mechanical testing", "Electrostatic actuators"]
 
 # Awards, teaching and talks, from the general CV (Tianyu chose to show them, 2026-11-03), without the 2014 and 2015
 # student prizes but for the national one (Tianyu, 2026-11-04: "add the zhou peiyuan prize back").

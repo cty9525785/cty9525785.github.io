@@ -847,6 +847,14 @@ a.title:hover,
   margin-top: 56px;
 }
 
+/* Below 960 px three columns are too narrow for the longest items (the groups were balanced at five items each,
+   2026-12-04), so the groups stack, as on a phone, and every item keeps one line. */
+@media (max-width: 959px) {
+  .skills {
+    grid-template-columns: 1fr;
+  }
+}
+
 .skill {
   padding: 20px 22px;
   border: 1px solid var(--line);

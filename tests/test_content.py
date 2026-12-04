@@ -365,9 +365,18 @@ class SiteTest(unittest.TestCase):
             ("2017", "B.E., Engineering Mechanics", "Northwestern Polytechnical University"),
         ])
         self.assertEqual([(g.name, g.items) for g in site.skills], [
-            ("Simulation", ["Abaqus", "Python", "MATLAB"]),
-            ("Design and fabrication", ["SolidWorks", "Rhino", "FDM and SLA 3D printing"]),
-            ("Robot hardware", ["Raspberry Pi", "Solenoid valves and vacuum pumps"]),
+            # Broadened to match the hardware group (Tianyu, 2026-12-04: "not balanced with respect to the other two"),
+            # from Tianyu's CVs: Abaqus Standard and Explicit, UMATs, inverse design, the CAD tools and printing.
+            ("Simulation", ["Abaqus (Standard and Explicit)", "Large deformation and contact",
+                            "User subroutines (UMAT)", "Inverse design", "Python, MATLAB, Fortran, C"]),
+            ("Design and fabrication", ["SolidWorks", "Rhino", "FreeCAD and AutoCAD", "Multi-material FDM printing",
+                                        "SLA printing"]),
+            # Tianyu (2026-12-04): the hardware "seems too limited and too specific". Capabilities from the hardware
+            # CV Tianyu edited (its Mechatronics & control and Test & measurement lines) and the Bristol work, not part
+            # names; I2C and Modbus stay off the site, as Tianyu chose (2026-10-30).
+            ("Mechatronics and testing", ["Pneumatic and vacuum control", "Raspberry Pi control in Python",
+                                          "Sensors and data acquisition", "Mechanical testing",
+                                          "Electrostatic actuators"]),
         ])
         # From the general CV (Tianyu, 2026-11-03), without the 2014 and 2015 student prizes but for the national one, which
         # Tianyu asked to add back (2026-11-04), under the name the organizer, the Chinese Society of Theoretical and

@@ -730,6 +730,15 @@ class RenderHomeTest(unittest.TestCase):
         draft = render_experience(replace(self.site, cv_status="draft"))
         self.assertEqual(section(draft, "experience").count('<span class="draft">draft</span>'), 1)
 
+    def test_skill_groups_stack_before_their_items_wrap(self):
+        # Tianyu (2026-12-04): the groups grew to five items each so they balance. Their longest items, such as "Abaqus
+        # (Standard and Explicit)", broke onto two lines in three columns below 960 px (measured in Edge), so the
+        # groups stack there, as on a phone, and every item keeps one line.
+        css = (ROOT / "assets" / "css" / "home.css").read_text(encoding="utf-8")
+        narrow = re.search(r"@media \(max-width: 959px\) \{(.*?)\n\}", css, re.S)
+        self.assertIsNotNone(narrow)
+        self.assertIn("grid-template-columns: 1fr", last_rule(css_rules(narrow.group(1)), ".skills"))
+
     def test_awards_teaching_and_talks(self):
         # Under the skills. Tianyu (2026-11-19): "the about me page layout looks weird", when awards and teaching ran down a
         # narrow column twice as long as the talks beside it. The talks' long titles now cross the page, and the two short
