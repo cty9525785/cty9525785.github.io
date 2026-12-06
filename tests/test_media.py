@@ -341,6 +341,24 @@ class MediaOutputTest(unittest.TestCase):
                 self.assertLess(float(corner.mean()), 12)
             self.assertGreater(int(frame.max()), 200)  # the animation's bright words and lines are there
 
+    def test_first_slide_poster_is_its_first_frame(self):
+        # Tianyu (2026-12-06), seeing the waiting slide: "why the first frame is this". The poster was the hook's last
+        # step ("7 Now stiff, it holds a load"), chosen when the clip played at once. Since the slideshow waits for the
+        # first scroll, the poster stays up, and the clip then jumped back to step 1 when it began. The poster is now
+        # the clip's own first frame, the target hook, so nothing jumps when it plays.
+        if FFMPEG is None:
+            self.skipTest("ffmpeg not found; set FFMPEG")
+        import numpy as np
+        slug = MEDIA / "scale-inspired-robotic-structures"
+
+        def gray(path):
+            raw = subprocess.run([FFMPEG, "-v", "error", "-i", str(path), "-frames:v", "1", "-vf",
+                                  "scale=180:180,format=gray", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
+            return np.frombuffer(raw, np.uint8).reshape(180, 180).astype(float)
+
+        difference = float(np.abs(gray(slug / "highlight.mp4") - gray(slug / "highlight-poster.jpg")).mean())
+        self.assertLess(difference, 1.5)
+
     def test_first_slide_clip_says_what_it_shows(self):
         # Tianyu (2026-11-03) asked for words on the drone and on each of the three robot rows, as the footage had none.
         # The rows' top right corners are black all the way through, and the drone's top left is pale.
