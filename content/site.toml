@@ -7,9 +7,11 @@ goatcounter = "https://cty9525785.goatcounter.com/count"
 # No slogan (Tianyu, 2026-11-30: other researchers' sites have none, and it "sounds weird"): the name heads the page,
 # and search results and link previews quote the bio's first paragraph.
 # Drafted from Tianyu’s academic CV and confirmed by Tianyu; split into two paragraphs and reworded with Tianyu
-# (2026-10-30). [label](https://...) makes a link, and a blank line starts a new paragraph.
+# (2026-10-30). [label](https://...) makes a link, and a blank line starts a new paragraph. The first sentence leads
+# with the research, in the words of Tianyu's CV, and leaves the lab to the role line above it (Codex's review, chosen
+# by Tianyu, 2026-12-06). The research interests close it (Tianyu asked for them the same day), drawn from the papers.
 bio = """
-At the Bristol Robotics Laboratory, University of Bristol, I work in the [VIVO Hub for Enhanced Independent Living](https://www.thevivohub.com/) on electrostatic actuators, a lightweight replacement for the bulky motors and pneumatic systems in exosuits.
+I am a Research Associate in the [VIVO Hub for Enhanced Independent Living](https://www.thevivohub.com/) at the University of Bristol, where I develop lightweight electrostatic actuators for exosuits. My research interests include robotic structures that change shape and stiffness, bioinspired mechanical design, inverse design, and finite element modeling.
 
 Previously, I did my PhD at Nanyang Technological University in Prof. Yifan Wang’s [Robotic Materials Group](https://www.yifanwangntu.com/), where I developed a scale-inspired layered structure whose inversely designed surface patterns let it morph into a target shape and change its stiffness at the same time. From it, I built an amphibious robot and a drone landing gear. Before that, I used finite element models to study how thin films and nanostructured metals deform."""
 bio_status = "confirmed"
@@ -38,7 +40,8 @@ highlights = [
 # Rendered in this order on the home page.
 [links]
 email = "tianyu.chen@bristol.ac.uk"
-cv = "files/Tianyu-Chen-CV.pdf"  # the general academic CV without phone or postcode
+# No CV on the site (Tianyu, 2026-12-06): the CVs sent with applications link here, and a recruiter would find a
+# second, different one. A "cv" entry here would bring the menu's CV button back.
 scholar = "https://scholar.google.com/citations?user=GbAZVFoAAAAJ"
 linkedin = "https://www.linkedin.com/in/tianyu-chen-0570b3134/"
 orcid = "https://orcid.org/0000-0002-3670-1824"  # Tianyu, 2026-10-31

@@ -68,9 +68,17 @@ main { min-width: 0; }
 .toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--border); }
 .toc a { display: block; padding: 5px 0 5px 12px; margin-left: -1px; border-left: 2px solid transparent; color: var(--muted); }
 .toc a:hover, .toc a.active { color: var(--accent); border-left-color: var(--accent); text-decoration: none; }
+.mobile-toc { display: none; }
 @media (max-width: 1024px) {
   .page { grid-template-columns: minmax(0, 820px); }
   .toc { display: none; }
+  /* The same sections where the side list is hidden (Codex's review, chosen by Tianyu, 2026-12-06). */
+  .mobile-toc { display: block; margin: 0 0 28px; border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border); font: 15px/1.45 var(--sans); }
+  .mobile-toc summary { min-height: 44px; padding: 11px 0; cursor: pointer; font-weight: 600; color: var(--text); }
+  .mobile-toc ol { list-style: none; margin: 0 0 8px; padding: 0; }
+  .mobile-toc a { display: block; padding: 10px 0; color: var(--muted); }
+  .mobile-toc a:hover { color: var(--accent); text-decoration: none; }
 }
 
 /* Title block */
@@ -91,6 +99,8 @@ h2 { font-size: 1.5rem; line-height: 1.3; font-weight: 700; margin: 44px 0 14px;
 h2 .num { color: var(--muted); font-weight: 600; }
 h2 .anchor { margin-left: auto; font: 15px var(--sans); color: var(--faint); opacity: 0; transition: opacity 0.15s; }
 h2:hover .anchor { opacity: 1; }
+h2:focus-within .anchor { opacity: 1; color: var(--accent); }
+h2 .anchor:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 p { margin: 0 0 16px; text-align: justify; hyphens: auto; }
 .summary { border: 1px solid var(--border); border-radius: 8px; padding: 20px 26px; margin: 8px 0 36px; font-size: 0.95em; }
 .summary-head { font: 700 12px/1.4 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
@@ -104,7 +114,7 @@ p { margin: 0 0 16px; text-align: justify; hyphens: auto; }
 .fig video.light { background: #fff; }  /* a video drawn on white */
 .fig figcaption { font: 14px/1.5 var(--sans); color: var(--muted); margin-top: 8px; }
 .fig figcaption b { color: var(--text); }
-.credit { color: var(--faint); }
+.credit { color: var(--muted); }
 .tag { display: inline-block; font: 700 12px/1.6 var(--sans); color: #3f4a5a; background: var(--tag-bg);
   border-radius: 4px; padding: 0 6px; margin-right: 6px; }
 .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 28px 0; }
@@ -168,9 +178,10 @@ footer .contact { margin: 0 0 10px; font-size: 18px; font-weight: 600; color: #f
 footer .contact a { font: inherit; color: var(--orange); }
 
 /* Linked figures open over the page; the dark area around the figure closes it (article.js). */
-.viewer { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
+.viewer { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0;
   padding: 56px 3vw 3vh; background: rgba(12, 14, 18, 0.9); cursor: zoom-out; }
-.viewer[hidden] { display: none; }
+.viewer[open] { display: flex; align-items: center; justify-content: center; }
+.viewer::backdrop { background: transparent; }
 .viewer img { max-width: 100%; max-height: 100%; object-fit: contain; background: #fff; border-radius: 4px;
   box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5); cursor: default; }
 .viewer-close { position: absolute; top: 10px; right: 14px; width: 40px; height: 40px; border: 0; border-radius: 50%;

@@ -11,28 +11,24 @@ const watcher = new IntersectionObserver(entries => {
 }, { rootMargin: '-80px 0px -70% 0px' });
 document.querySelectorAll('main section[id]').forEach(section => watcher.observe(section));
 
-// Open linked figures over the page. A click on the dark area around the figure, the close button or
-// Escape closes it; a click with a modifier key still opens the image on its own.
-const viewer = document.createElement('div');
+// Open linked figures over the page, in a native modal dialog: while it is open the keyboard's focus stays inside it
+// (Codex's review, 2026-12-06), and Escape closes it. A click on the dark area around the figure or the close button
+// closes it too; closing hands focus back to the figure's link. A click with a modifier key still opens the image on
+// its own.
+const viewer = document.createElement('dialog');
 viewer.className = 'viewer';
-viewer.hidden = true;
-viewer.setAttribute('role', 'dialog');
-viewer.setAttribute('aria-modal', 'true');
 viewer.setAttribute('aria-label', 'Full figure');
 viewer.innerHTML = '<button class="viewer-close" type="button" aria-label="Close">&times;</button><img alt="">';
 document.body.append(viewer);
 const viewerImg = viewer.querySelector('img');
 let opener = null;
 
-function closeViewer() {
-  viewer.hidden = true;
+viewer.addEventListener('close', () => {
   viewerImg.removeAttribute('src');
   document.body.classList.remove('viewing');
   if (opener) opener.focus();
-}
-
-viewer.addEventListener('click', event => { if (event.target !== viewerImg) closeViewer(); });
-document.addEventListener('keydown', event => { if (event.key === 'Escape' && !viewer.hidden) closeViewer(); });
+});
+viewer.addEventListener('click', event => { if (event.target !== viewerImg) viewer.close(); });
 for (const link of document.querySelectorAll('main a[href$=".jpg"], main a[href$=".png"]')) {
   link.addEventListener('click', event => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -41,8 +37,8 @@ for (const link of document.querySelectorAll('main a[href$=".jpg"], main a[href$
     viewerImg.src = link.getAttribute('href');
     const shown = link.closest('figure') && link.closest('figure').querySelector('img');
     viewerImg.alt = shown ? shown.alt : 'Full figure';
-    viewer.hidden = false;
     document.body.classList.add('viewing');
+    viewer.showModal();
     viewer.querySelector('.viewer-close').focus();
   });
 }

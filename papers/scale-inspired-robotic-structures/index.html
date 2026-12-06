@@ -16,7 +16,7 @@
   <link rel="preload" href="../../assets/fonts/source-serif-4/source-serif-4-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../assets/fonts/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../assets/fonts/inter/inter-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../assets/css/article.css?v=e86d1941">
+  <link rel="stylesheet" href="../../assets/css/article.css?v=c65c0bed">
   <script>(function (d) {
     var h = d.documentElement, show = function () { h.classList.remove("fonts-wait"); };
     if (!d.fonts || !d.fonts.load) return;
@@ -60,9 +60,22 @@
         <p class="contact"><sup>*</sup>Corresponding author: <a href="mailto:yifan.wang@ntu.edu.sg">yifan.wang@ntu.edu.sg</a></p>
         <p class="venue"><i>Science Robotics</i> 9, eadl0307 (2024)</p>
       </header>
+      <details class="mobile-toc">
+        <summary>Contents</summary>
+        <ol>
+        <li><a href="#summary">Summary</a></li>
+        <li><a href="#how">1&nbsp; Working principle</a></li>
+        <li><a href="#shapes">2&nbsp; Programmed shapes</a></li>
+        <li><a href="#stiffness">3&nbsp; Stiffness variation</a></li>
+        <li><a href="#robot">4&nbsp; An amphibious soft robot</a></li>
+        <li><a href="#bridge">5&nbsp; A bridge and a shield</a></li>
+        <li><a href="#drone">6&nbsp; Adaptive landing gear for a drone</a></li>
+        <li><a href="#bibtex">BibTeX</a></li>
+        </ol>
+      </details>
 
       <figure class="fig">
-        <video autoplay muted loop playsinline poster="figures/hero-poster.jpg"><source src="figures/hero.mp4" type="video/mp4"></video>
+        <video controls autoplay muted loop playsinline poster="figures/hero-poster.jpg"><source src="figures/hero.mp4" type="video/mp4"></video>
         <figcaption>The landing gear unfolds in flight and the drone lands on it (4× speed; the hover in between is cut).</figcaption>
       </figure>
 
@@ -81,7 +94,7 @@
         </figure>
         <p>The patterns come from the target shape itself, by a method the paper calls layered tessellation. A sinusoidal cutting surface drawn along the middle of the target splits it into two layers. Each layer is divided into small units and flattened by rotating them, a thin supporting sheet is added to its back, and the upper layer is cut into scales short enough that their patterns still match the base layer when the structure lies flat. Pressed back together, the patterns mesh fully only in the shape they were cut from, which is why the structure returns to it.</p>
         <figure class="fig">
-          <video autoplay muted loop playsinline poster="figures/sails-hook-poster.jpg"><source src="figures/sails-hook.mp4" type="video/mp4"></video>
+          <video controls autoplay muted loop playsinline poster="figures/sails-hook-poster.jpg"><source src="figures/sails-hook.mp4" type="video/mp4"></video>
           <figcaption><span class="tag">Illustration</span>Layered tessellation of the paper's hook, drawn to the dimensions and number of scales in its supplementary materials: the cut, the two flattened layers, the scales hinged to the base, and the strip curling back into its hook when the air is pumped out of its latex envelope. The last step shows the paper's load test. The circle magnifies one scale's hinge. The supporting sheets' thickness, how the loose scales rest, the envelope's wrinkles, the clamp, the tube, the weight's size and the timing are schematic.</figcaption>
         </figure>
         <figure class="fig">
@@ -295,7 +308,7 @@
     <p>© 2026 Tianyu Chen · <a href="https://scholar.google.com/citations?user=GbAZVFoAAAAJ" target="_blank" rel="noopener">Google Scholar</a> · <a href="https://www.linkedin.com/in/tianyu-chen-0570b3134/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://orcid.org/0000-0002-3670-1824" target="_blank" rel="noopener">ORCID</a></p>
     <p>Page design adapted from <a href="https://jonbarron.info/" target="_blank" rel="noopener">Jon Barron’s website</a>.</p>
   </footer>
-  <script src="../../assets/js/article.js?v=857bf46d" defer></script>
+  <script src="../../assets/js/article.js?v=f7fa0a56" defer></script>
   <script>(function (d, url) {
     // count.js sends GoatCounter the campaign tag (?campaign=cv) from the address when it counts the visit; once it
     // has, or has failed to load, the tag leaves the address bar, with no reload and no step added to Back.

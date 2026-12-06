@@ -339,7 +339,8 @@ def _card_alt(site: Site) -> str:
     return f"{site.name}, {site.role}" if site.role else site.name
 
 
-# The menu's tabs, each a page of its own (Tianyu: "i would expect all the tabs has their own page"); the CV follows.
+# The menu's tabs, each a page of its own (Tianyu: "i would expect all the tabs has their own page"); a CV button
+# follows only if site.toml links one, which it no longer does (2026-12-06).
 PAGES = (("index.html", "Home"), ("publications.html", "Publications"), ("experience.html", "About me"))
 
 
@@ -366,15 +367,12 @@ def _button_label(label: str) -> str:
 
 def _hero(site: Site) -> str:
     """The intro Tianyu chose (2026-10-30, option A): the photo large and round with the contact buttons under it;
-    beside them the name as the page's heading, the role and the bio, with no slogan, as on other researchers' sites
-    (Tianyu, 2026-11-30). A blank line in the bio starts a new paragraph."""
+    beside them the name as the page's heading and the bio, with no slogan, as on other researchers' sites (Tianyu,
+    2026-11-30). The bio opens by saying the role, so the role's own lines left the intro (Tianyu, 2026-12-06: "yes,
+    remove both lines"); site.role still names the page's tab, link preview and search data. A blank line in the bio
+    starts a new paragraph."""
     bio = _text_or_placeholder(site.bio) if _is_placeholder(site.bio) else _with_links(site.bio) + _badge(site.bio_status)
     paragraphs = "".join(f"<p>{text}</p>" for text in re.split(r"\n\s*\n", bio.strip()))
-    # The role's place, after its first comma, takes a line of its own on a phone (Tianyu: "Bristol robotic lab in a
-    # new line"); wider screens show the role as written.
-    title, _, place = site.role.partition(", ")
-    place = f'<span class="at">, </span><span class="place">{esc(place)}</span>' if place else ""
-    role = f'    <p class="role">{esc(title)}{place}</p>\n' if site.role else ""
     buttons = "".join(_link(key, site.links[key], ICONS[key] + _button_label(label),
                             "btn primary" if key == "email" else "btn")
                       for key, label in CONTACTS if key in site.links)
@@ -385,7 +383,6 @@ def _hero(site: Site) -> str:
             '  </div>\n'
             '  <div class="about">\n'
             f'    <h1>{esc(site.name)}</h1>\n'
-            f'{role}'
             f'    <div class="bio" id="bio">{paragraphs}</div>'
             '<button type="button" class="bio-more" aria-expanded="false" aria-controls="bio">Read more</button>\n'
             '  </div>\n'
@@ -402,22 +399,31 @@ def _slide(n: int, pub: Paper | OtherPub, own: bool) -> str:
     if not clip:
         media = f'<img src="{media_dir}thumb.jpg" alt="" loading="lazy">'
         kind = "hl-media still"
-    else:  # only the first slide's clip plays at once; the script plays each other one as its slide shows
-        play = "autoplay" if n == 1 else 'preload="none"'
+    else:  # no clip plays on its own: the script starts the first once the page is scrolled or the slideshow used
+        # (Tianyu, 2026-12-06: "otherwise after reading the bio the first clip already passed"), so the first comes
+        # loaded, and each other one loads as its slide nears
+        play = 'preload="auto"' if n == 1 else 'preload="none"'
         # That clip is long enough to set the slide's time: it plays once and holds its last frame until the roll moves
         # on, since repeating would show its first frame (Tianyu: "why the last frame ... is the hook again?").
         repeat = " loop" if clip == "loop" else ""
         # The poster again as an image over the clip, which the script lifts once the clip plays: a phone that has not
-        # loaded the clip yet, or will not play it, shows the still rather than a black frame.
-        media = (f'<video {play} muted{repeat} playsinline poster="{media_dir}{clip}-poster.jpg">'
+        # loaded the clip yet, or will not play it, shows the still rather than a black frame. Its controls make the clip
+        # something a screen reader stops on, so it is named; it has no picture in picture, a window the roll would
+        # pause on moving on.
+        media = (f'<video controls disablepictureinpicture aria-label="{esc(title)}" {play} muted{repeat} playsinline '
+                 f'poster="{media_dir}{clip}-poster.jpg">'
                  f'<source src="{media_dir}{clip}.mp4" type="video/mp4"></video>'
                  f'<img class="hl-poster" src="{media_dir}{clip}-poster.jpg" alt="">')
         kind = "hl-media"
     label = '<p class="label">Co-authored</p>' if not own else ""
     more = ((_named(link, "Read the explainer", title) if own else "")
             + _named(f"https://doi.org/{esc(pub.doi)}", "Paper", title))
+    # A clip carries the browser's own controls (Tianyu, 2026-12-06: "how about making it like this"), so it is no
+    # link: a click on its controls must not open the paper. A still figure links to it; the title is the named link.
+    box = (f'<div class="{kind}">{media}</div>' if clip else
+           f'<a class="{kind}" href="{link}" tabindex="-1" aria-hidden="true">{media}</a>')
     return (f'      <article class="slide{" on" if n == 1 else ""}" id="hl-{n}" data-slug="{pub.slug}">'
-            f'<a class="{kind}" href="{link}" tabindex="-1" aria-hidden="true">{media}</a>\n'  # the title is the named link
+            f'{box}\n'
             f'        <div class="hl-text">{label}<h3><a href="{link}">{esc(title)}</a></h3>'
             f'<p class="one">{esc(pub.one_line)}</p>'
             f'<p class="authors">{_row_authors(pub)}</p>'

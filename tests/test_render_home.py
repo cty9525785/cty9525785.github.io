@@ -101,10 +101,9 @@ class RenderHomeTest(unittest.TestCase):
             bar = re.search(r'<header class="nav">(.*?)</header>', page, re.S).group(1)
             self.assertEqual([(t.get("href"), text) for t, (_, text) in zip(tags(bar, "a"), anchors(bar))],
                              [("index.html", "Tianyu Chen"), ("index.html", "Home"), ("publications.html", "Publications"),
-                              ("experience.html", "About me"), ("files/Tianyu-Chen-CV.pdf", "CV")])
+                              ("experience.html", "About me")])  # no CV button since 2026-12-06 (test_no_cv_on_the_site)
             self.assertEqual([text for t, (_, text) in zip(tags(bar, "a"), anchors(bar)) if t.get("aria-current")],
                              [here])
-            self.assertEqual(tags(bar, "a")[-1].get("class"), "cv")
             tabs = re.search(r'<nav aria-label="Main">(.*?)</nav>', bar, re.S).group(1)
             self.assertEqual([text for _, text in anchors(tabs)], ["Home", "Publications", "About me"])
         # On a phone every tab stays: the tabs take a row of their own under the name and the CV, which a 320 px
@@ -122,6 +121,11 @@ class RenderHomeTest(unittest.TestCase):
         bar = last_rule(css_rules(phone), ".nav .wrap")
         for needed in ("padding-top: 8px", "padding-bottom: 14px", "row-gap: 0"):
             self.assertIn(needed, bar)
+        # The CV pill set that row's 40 px; with no CV (2026-12-06) the name keeps the row's height itself, so the
+        # spacing Tianyu approved holds.
+        brand = last_rule(css_rules(phone), ".brand")
+        for needed in ("display: flex", "align-items: center", "min-height: 40px"):
+            self.assertIn(needed, brand)
         self.assertEqual(8 + (40 - 13) / 2, 6.5 + 14 + 1)
         # Tianyu (2026-11-01): "why the CV button seems to change size every time i click on a tab". Each page lays
         # out with the fallback font's widths until Inter arrives (text held invisible meanwhile), and the pill was as
@@ -146,26 +150,45 @@ class RenderHomeTest(unittest.TestCase):
                          [("portrait", "assets/img/photo.jpg", "Photo of Tianyu Chen")])
         self.assertIn('<p class="links">', side)
         about = re.search(r'<div class="about">(.*?)</div>', hero, re.S).group(1)
-        # Tianyu (2026-10-31, on a phone): "Bristol robotic lab in a new line": the comma goes and the lab takes the
-        # next line (home.css). Since the slogan went (2026-11-30) that holds at every width, so the text beside the
-        # photo stays tall enough for the buttons under the photo to end level with the bio's last line.
-        self.assertIn('<h1>Tianyu Chen</h1>\n    <p class="role">Research Associate<span class="at">, </span>'
-                      '<span class="place">Bristol Robotics Laboratory</span></p>\n    <div class="bio" id="bio">', about)
+        # The role and the lab stood under the name, on two lines, until the bio opened by saying them (option A,
+        # 2026-12-06). Then Tianyu asked "do i need the title and brl lines?" and, shown a mock-up without them, said
+        # "yes, remove both lines": the bio follows the name, as on Jon Barron's site. The role stays where no bio
+        # carries it: the tab title, the link preview card and the search data (test_link_preview,
+        # test_home_page_tells_search_engines_who_this_is).
+        self.assertIn('<h1>Tianyu Chen</h1>\n    <div class="bio" id="bio">', about)
+        self.assertNotIn('class="role"', hero)
         self.assertEqual(len(re.findall(r"<h1[ >]", self.page)), 1)
         for words in ("I design", "working hardware", 'class="who"'):
             self.assertNotIn(words, hero)
         css = (ROOT / "assets" / "css" / "home.css").read_text(encoding="utf-8")
         anywhere = css_rules(outside_media(css))
-        self.assertIn("display: none", last_rule(anywhere, ".hero .role .at"))
-        self.assertIn("display: block", last_rule(anywhere, ".hero .role .place"))
+        self.assertNotIn(".hero .role", css)
+        # The bio keeps the distance the role's lines had from what followed them: 18 px under the name, 22 px on a
+        # wide screen and on a phone (where the buttons come next).
+        self.assertIn("margin-bottom: 18px", last_rule(anywhere, ".hero h1"))
         self.assertNotIn(".who", css)
         # Tianyu (2026-10-30): the bio in two paragraphs, Bristol now and the PhD before, the second starting
         # "Previously, I did my PhD at ...".
         bio = re.search(r'<div class="bio" id="bio">(.*?)</div>', hero, re.S).group(1)
         paragraphs = re.findall(r"<p>(.*?)</p>", bio, re.S)
         self.assertEqual(len(paragraphs), 2)
-        self.assertTrue(paragraphs[0].startswith("At the Bristol Robotics Laboratory, University of Bristol, I work in"))
+        # Then (2026-12-06, Codex's review, chosen by Tianyu) the research came first; but Tianyu found that opening
+        # odd ("this sounds weird as the opening") and, shown how 14 other researchers' sites open (most with their
+        # role and institution, then the work), chose option A: who and where, then the work in one clause.
+        self.assertTrue(re.sub(r"<[^>]+>", "", paragraphs[0]).startswith(
+            "I am a Research Associate in the VIVO Hub for Enhanced Independent Living at the University of Bristol, "
+            "where I develop lightweight electrostatic actuators for exosuits. My research interests include "))
+        self.assertNotIn("Bristol Robotics Laboratory", paragraphs[0])
+        # Tianyu (2026-12-06): "also, add my research interests in the bio". They close the first paragraph, drawn from
+        # the papers: the morphing, variable-stiffness structures, the designs taken from scales, sutures and muscle,
+        # the inverse design of the scale patterns, and the finite element models.
+        self.assertTrue(paragraphs[0].endswith(" My research interests include robotic structures that change shape and "
+                                               "stiffness, bioinspired mechanical design, inverse design, and finite "
+                                               "element modeling."))
         self.assertTrue(paragraphs[1].startswith("Previously, I did my PhD at Nanyang Technological University in"))
+        # And darker than the role and details: the account of the work carries more weight (7.6:1 on white).
+        rules = css_rules(outside_media(css))
+        self.assertIn("color: var(--body)", [body for selectors, body in rules if selectors == [".bio"]][0])
         links = hero_links(self.page)
         # Tianyu (2026-10-31): "add https://orcid.org/0000-0002-3670-1824 to the buttons as well".
         self.assertEqual([text for _, text in anchors(links)], ["Email", "Google Scholar", "LinkedIn", "ORCID"])
@@ -195,17 +218,21 @@ class RenderHomeTest(unittest.TestCase):
         self.assertRegex(wide, r"\.hero \{[^}]*grid-template-columns: 264px minmax\(0, 1fr\)")
         self.assertRegex(wide, r"\.bio \{[^}]*max-width: none")
         self.assertRegex(wide, r"\.bio \{[^}]*font-size: 19px")
-        # The name is the heading since the slogan went (Tianyu, 2026-11-30), at the slogan's sizes, the role under it.
+        # The name is the heading since the slogan went (Tianyu, 2026-11-30), at the slogan's sizes, the bio under it.
         self.assertRegex(wide, r"\n  h1 \{[^}]*font-size: 40px")
-        self.assertRegex(wide, r"\.hero \.role \{[^}]*font-size: 19px")
+        self.assertRegex(wide, r"\.hero h1 \{[^}]*margin-bottom: 22px")
         # Tianyu: the LinkedIn button and the bio's last line "should align. maybe make my headshot smaller a bit?"
         # The photo column (photo, buttons) is shorter than the text and stretches to its height, with the photo at
         # the top and the buttons at the foot, 4 px up to meet the letters rather than the line's bottom. Without the
         # slogan the text is shorter, so the photo is too: 232 px over the buttons' 264 on a wide screen, 212 over 240
         # below it, the largest that still end level, measured in Edge at 861 to 1440 px wide (2026-11-30).
-        self.assertRegex(wide, r"\.portrait \{[^}]*width: 232px;[^}]*height: 232px")
+        # The research interests (2026-12-06) made the text taller again, so the photo grew back to 264 px on a wide
+        # screen and 236 px below 1080 px. Without the role's two lines (2026-12-06) the text is shorter again: 230 px
+        # on a wide screen and 182 px below 1080 px, the largest that end level, measured in Edge at 900 to 1440 px
+        # (the text is shortest at 1100 px and up, and at 965 to 1079 px, where the bio's 36em cap holds).
+        self.assertRegex(wide, r"\.portrait \{[^}]*width: 230px;[^}]*height: 230px")
         portrait = last_rule(css_rules(outside_media(css)), ".portrait")
-        for needed in ("width: 212px", "height: 212px", "margin: 0 auto"):
+        for needed in ("width: 182px", "height: 182px", "margin: 0 auto"):
             self.assertIn(needed, portrait)
         side = [body for selectors, body in rules if ".hero .side" in selectors][0]
         for needed in ("display: flex", "flex-direction: column", "justify-content: space-between",
@@ -247,8 +274,9 @@ class RenderHomeTest(unittest.TestCase):
         rules = css_rules((ROOT / "assets" / "css" / "home.css").read_text(encoding="utf-8"))
         portrait = [body for selectors, body in rules if ".portrait" in selectors]
         widths = [int(re.search(r"width: (\d+)px", body).group(1)) for body in portrait if "width:" in body]
-        # The base rule, 212 px since the slogan went (test_hero_layout); the wide and phone rules follow it.
-        self.assertGreaterEqual(widths[0], 212)
+        # The base rule, 182 px since the role's lines left the intro (test_hero_layout); the wide and phone rules
+        # follow it.
+        self.assertGreaterEqual(widths[0], 182)
         self.assertGreaterEqual(min(widths), 112)
         self.assertIn("border-radius: 50%", portrait[0])
         # Tianyu (2026-10-31): "On the phone view can you put my photo to be centered instead of left aligned".
@@ -260,12 +288,14 @@ class RenderHomeTest(unittest.TestCase):
         # its letters 5.5 px below its box's top, so the photo's 18.5 px margin makes the 24 px again.
         self.assertIn("padding-top: 24px", last_rule(phone, ".hero"))
         self.assertIn("margin-bottom: 18.5px", last_rule(phone, ".portrait"))
-        for selector in (".hero h1", ".hero .role"):  # then "Also my name and role to be centered"
-            self.assertIn("text-align: center", last_rule(phone, selector), selector)
+        self.assertIn("text-align: center", last_rule(phone, ".hero h1"))  # then "Also my name and role to be centered"
+        self.assertIn("margin-bottom: 22px", last_rule(phone, ".hero h1"))  # to the buttons, as the role had
 
     def test_hero_placeholders(self):
+        # The site links no CV since 2026-12-06, but a "cv" entry would bring the menu's button back, and a pending
+        # one must look unfinished there too.
         pending = replace(self.site, photo="assets/img/photo-placeholder.svg",
-                          links={k: "TODO: later" for k in self.site.links})
+                          links={**{k: "TODO: later" for k in self.site.links}, "cv": "TODO: later"})
         page = render_home(pending, self.papers, self.others)
         for attrs, label in anchors(hero_links(page)):
             self.assertIn("placeholder", attrs, label)
@@ -322,9 +352,13 @@ class RenderHomeTest(unittest.TestCase):
         for i, (_, _, slug, body) in enumerate(slides):
             pub = own.get(slug) or others[slug]
             link = f"papers/{slug}/index.html" if slug in own else f"https://doi.org/{pub.doi}"
-            media = re.search(r'<a class="hl-media[^"]*" href="([^"]+)"(?: target="_blank" rel="noopener")? '
-                              r'(tabindex="-1" aria-hidden="true")>(.*?)</a>', body, re.S)
-            self.assertEqual(media.group(1), link, slug)
+            # A clip carries the browser's own controls (Tianyu, 2026-12-06: "how about making it like this"), so it
+            # is not a link: a click on its controls must not open the paper. Its title and links still do.
+            media = re.search(r'<div class="hl-media">()()(<video .*?)</div>', body, re.S)
+            if media is None:  # a still figure links to the paper, out of the tab order
+                media = re.search(r'<a class="hl-media still" href="([^"]+)"(?: target="_blank" rel="noopener")? '
+                                  r'(tabindex="-1" aria-hidden="true")>(.*?)</a>', body, re.S)
+                self.assertEqual(media.group(1), link, slug)
             new_tab = ' target="_blank" rel="noopener"' if link.startswith("https://") else ""  # the publisher's
             self.assertIn(f'<h3><a href="{link}"{new_tab}>', body)
             self.assertIn(html.escape(pub.one_line), body)
@@ -341,15 +375,22 @@ class RenderHomeTest(unittest.TestCase):
             self.assertEqual([t.get("src") for t in tags(media.group(3), "source")], [f"media/{slug}/{clip}.mp4"])
             video = tags(media.group(3), "video")[0]
             self.assertEqual(video.get("poster"), f"media/{slug}/{clip}-poster.jpg")
-            for attr in ("muted", "playsinline"):
+            for attr in ("controls", "muted", "playsinline"):
                 self.assertIn(attr, video)
+            # Its controls make it something a screen reader stops on, so it is named; and it has no picture in
+            # picture, a window the roll would pause when it moved on or the slideshow left the screen.
+            self.assertEqual(video.get("aria-label"), pub.short_title or pub.title, slug)
+            self.assertIn("disablepictureinpicture", video)
             # Tianyu (2026-11-02): "why the last frame before moving to the second highlight is the hook again?" The
             # first slide's long clip plays once and holds its last frame until the roll moves on; repeating, it would
             # show its first frame. The loops, shorter, repeat until their time is up.
             self.assertEqual("loop" in video, clip == "loop", slug)
-            self.assertEqual("autoplay" in video, i == 0, slug)  # the script plays each other clip as its slide shows
-            if i:
-                self.assertEqual(video.get("preload"), "none", slug)
+            # Tianyu (2026-12-06): "can you make the video play only after people start scrolling? otherwise after
+            # reading the bio the first clip already passed". No clip plays on its own: the script starts the first
+            # once the page is scrolled or the slideshow is used (test_highlights_wait_for_a_scroll), so it comes
+            # loaded, not playing, and each other one loads as its turn nears.
+            self.assertNotIn("autoplay", video, slug)
+            self.assertEqual(video.get("preload"), "auto" if i == 0 else "none", slug)
         tabs = tags(re.search(r'<nav class="hl-tabs" aria-label="Highlights">(.*?)</nav>', hl, re.S).group(1), "a")
         self.assertEqual([t.get("href") for t in tabs], [f"#hl-{i}" for i in range(1, len(slides) + 1)])
         for tab, slug in zip(tabs, self.site.highlights):
@@ -573,7 +614,7 @@ class RenderHomeTest(unittest.TestCase):
         # over it as an image until the clip plays, a clip plays as soon as its slide shows, and only a clip that has
         # frames rewinds.
         hl = section(self.page, "highlights")
-        clips = re.findall(r'data-slug="([a-z0-9-]+)"><a class="hl-media"[^>]*>(.*?)</a>', hl, re.S)
+        clips = re.findall(r'data-slug="([a-z0-9-]+)"><div class="hl-media">(.*?)</div>', hl, re.S)
         self.assertEqual(len(clips), 10)
         for slug, body in clips:
             pub = next(p for p in [*self.papers, *self.others] if p.slug == slug)
@@ -738,6 +779,75 @@ class RenderHomeTest(unittest.TestCase):
         narrow = re.search(r"@media \(max-width: 959px\) \{(.*?)\n\}", css, re.S)
         self.assertIsNotNone(narrow)
         self.assertIn("grid-template-columns: 1fr", last_rule(css_rules(narrow.group(1)), ".skills"))
+
+    def test_highlight_clips_have_their_own_controls(self):
+        # Tianyu (2026-12-06): a bar to drag, then, showing an explainer movie's controls, "how about making it like
+        # this". Each highlight clip carries the browser's own controls (play, time, a bar to drag, full screen); the
+        # poster laid over it lets clicks through to them. A visitor who pauses the shown clip holds the roll, as
+        # Pause does, and one who plays it lets the roll go on; the script marks its own pauses and plays, so they are
+        # not taken for the visitor's, and a clip that stops at its end is not a pause. After the visitor moves a clip
+        # that plays once, the roll times the slide again from where it is. Not a loop: a loop going back to its start
+        # is a seek too, and timed again at each one, a slide held its loop for good (found in Edge, 2026-12-06: a
+        # 5.4 s loop stayed past 14 s).
+        css = (ROOT / "assets" / "css" / "home.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"\.js \.hl-media \.hl-poster \{[^}]*pointer-events: none")
+        js = (ROOT / "assets" / "js" / "home.js").read_text(encoding="utf-8")
+        slideshow = js[js.index('var box = document.querySelector(".highlights")'):js.index("// The other clips")]
+        for needed in ("video.byScript = true;", 'video.addEventListener("pause"', 'video.addEventListener("play"',
+                       "!video.ended", "setPaused(true);"):
+            self.assertIn(needed, slideshow)
+        self.assertRegex(slideshow, r'video\.addEventListener\("seeked", function \(\) \{\s+'
+                                    r'if \(i === at && !video\.loop\) \{\s+schedule\(\);')
+        self.assertNotIn("old.pause()", slideshow)  # the script's pauses all go through hold(), which marks them
+        # The controls also show a clip full screen, and set its speed. While the shown clip is full screen the roll
+        # waits, and a slide's time is what is left of its clip at the speed it plays.
+        for needed in ("|| watched()) {", '"fullscreenchange"', '"webkitendfullscreen"', "video.playbackRate",
+                       '"ratechange"'):
+            self.assertIn(needed, slideshow)
+        self.assertFalse((ROOT / "assets" / "js" / "scrub.js").exists())
+        self.assertNotIn("clip-scrub", css)
+
+    def test_highlights_wait_for_a_scroll(self):
+        # Tianyu (2026-12-06): the first clip had played by the time a reader finished the bio and scrolled down to it.
+        # Opened at the top, the slideshow waits, its first clip on its poster and the roll still, until the page is
+        # first scrolled or the slideshow is used (a tab, an arrow, Pause, a swipe); opened further down, it starts.
+        js = (ROOT / "assets" / "js" / "home.js").read_text(encoding="utf-8")
+        slideshow = js[js.index('var box = document.querySelector(".highlights")'):js.index("// The other clips")]
+        self.assertIn("var waiting = window.scrollY === 0;", slideshow)
+        self.assertIn("return onScreen && !document.hidden && !waiting;", slideshow)
+        self.assertIn('window.addEventListener("scroll", wake, { passive: true });', slideshow)
+        # A click or touch on the waiting clip ends the wait only after the clip's own controls have acted: Chrome and
+        # Firefox play a clip on a click, and a clip the script had just started would stop again. A swipe that began
+        # on a clip ends it once the finger lifts. A tap on a clip brings no click on a phone (Chrome shows the clip's
+        # controls instead), so a tap ends the wait a moment after the finger lifts; and a visitor who plays the clip
+        # from its controls ends it too.
+        self.assertNotIn('box.addEventListener("click", wake, true);', slideshow)
+        self.assertIn("window.setTimeout(wake, 0);", slideshow)
+        self.assertIn('if (event.target.nodeName !== "VIDEO") {', slideshow)
+        self.assertRegex(slideshow, r'strip\.addEventListener\("touchend", function \(\) \{\s+if \(Math\.abs\('
+                                    r'strip\.scrollLeft - offset\(at\)\) >= 1\) \{\s+wake\(\);\s+\} else \{\s+'
+                                    r'window\.setTimeout\(wake, TAP\);')
+        self.assertRegex(slideshow, r'video\.addEventListener\("play", function \(\) \{\s+if \(video\.byScript\) \{\s+'
+                                    r'video\.byScript = false;\s+\} else if \(i === at\) \{\s+wake\(\);')
+
+    def test_publications_on_a_narrow_phone(self):
+        # Codex's design review, chosen by Tianyu (2026-12-06): at 390 px a paper's title wrapped to five lines and its
+        # authors, citation and summary ran on beside the thumbnail's column long after the image ended. Below 480 px
+        # the thumbnail sits beside the title only and the rest takes the card's whole width; and the first screen of
+        # Publications and About me gives less of its height to the space under the menu.
+        css = (ROOT / "assets" / "css" / "home.css").read_text(encoding="utf-8")
+        narrow = css_rules(re.search(r"@media \(max-width: 480px\) \{(.*?)\n\}", css, re.S).group(1))
+        self.assertIn("grid-template-columns: 72px minmax(0, 1fr)", last_rule(narrow, ".pub"))
+        self.assertIn("display: contents", last_rule(narrow, ".pub .txt"))
+        self.assertIn("grid-column: 1 / -1", last_rule(narrow, ".pub .txt > :not(.title)"))
+        self.assertIn("grid-column: 2", last_rule(narrow, ".pub .title"))
+        self.assertIn("padding-top: 36px", last_rule(narrow, "#publications.band"))
+        self.assertIn("padding-top: 36px", last_rule(narrow, "#experience"))
+        head = last_rule(narrow, "#publications .head")
+        self.assertIn("gap: 16px", head)
+        self.assertIn("margin-bottom: 24px", head)
+        # These refine the phone rules, so they come after them.
+        self.assertGreater(css.index("@media (max-width: 480px)"), css.index("@media (max-width: 860px)"))
 
     def test_awards_teaching_and_talks(self):
         # Under the skills. Tianyu (2026-11-19): "the about me page layout looks weird", when awards and teaching ran down a
@@ -1048,9 +1158,11 @@ class RenderHomeTest(unittest.TestCase):
     def test_link_names(self):
         # A link wrapping only a clip had no name, and each entry put two or three tab stops on one page: the clips
         # stay clickable but leave the tab order. "Paper", "PDF" and the like name their paper for screen readers.
+        # Home's clips are no links since they carry their own controls (2026-12-06); a still figure there would be.
+        self.assertNotRegex(section(self.page, "highlights"), r'<a class="hl-media"[^>]*>\s*<video')
         for page, name in ((self.page, "hl-media"), (self.pubs, "thumb")):  # a slide's title names its clip's page
             found = re.findall(rf'<a class="{name}(?: [a-z]+)?"([^>]*)>', page)
-            self.assertTrue(found, name)
+            self.assertTrue(found or name == "hl-media", name)
             for attrs in found:
                 self.assertIn('tabindex="-1"', attrs)
                 self.assertIn('aria-hidden="true"', attrs)
@@ -1069,7 +1181,9 @@ class RenderHomeTest(unittest.TestCase):
         js = (ROOT / "assets" / "js" / "home.js").read_text(encoding="utf-8")
         self.assertIn('event.key === " "', js)
         rules = css_rules((ROOT / "assets" / "css" / "home.css").read_text(encoding="utf-8"))
-        rounded = [s for selectors, body in rules for s in selectors if ":focus-visible" in s and "border-radius" in body]
+        # Links' focus rings, that is: the clips' scrubbers round their own (test_highlight_clips_can_be_dragged).
+        rounded = [s for selectors, body in rules for s in selectors
+                   if ":focus-visible" in s and "border-radius" in body and s.startswith("a")]
         self.assertTrue(rounded)
         for selector in rounded:
             self.assertIn(":not(.btn):not(.chip)", selector)
@@ -1127,9 +1241,10 @@ class RenderHomeTest(unittest.TestCase):
         meta = {t.get("property") or t.get("name"): t.get("content") for t in tags(self.page, "meta")}
         self.assertEqual(meta["og:title"], "Tianyu Chen")
         # With the slogan gone (Tianyu, 2026-11-30), search results and previews quote the bio's first paragraph.
-        first = ("At the Bristol Robotics Laboratory, University of Bristol, I work in the VIVO Hub for Enhanced "
-                 "Independent Living on electrostatic actuators, a lightweight replacement for the bulky motors and "
-                 "pneumatic systems in exosuits.")
+        first = ("I am a Research Associate in the VIVO Hub for Enhanced Independent Living at the University of "
+                 "Bristol, where I develop lightweight electrostatic actuators for exosuits. My research interests "
+                 "include robotic structures that change shape and stiffness, bioinspired mechanical design, inverse "
+                 "design, and finite element modeling.")
         self.assertEqual((meta["description"], meta["og:description"]), (first, first))
         # The card shows the name, the role, the address, the photo and four pictures of the work.
         for page in (self.page, self.pubs, self.xp):
@@ -1193,7 +1308,8 @@ class RenderHomeTest(unittest.TestCase):
         for loop in sorted((ROOT / "media").glob("*/loop.mp4")):
             info = probe(loop)
             self.assertEqual(info.width, info.height, loop.parent.name)
-        rules = css_rules((ROOT / "assets" / "css" / "home.css").read_text(encoding="utf-8"))
+        # The main rule sets the square; the narrow phone's rule only places the thumbnail in its row (2026-12-06).
+        rules = css_rules(outside_media((ROOT / "assets" / "css" / "home.css").read_text(encoding="utf-8")))
         self.assertIn("aspect-ratio: 1 / 1", last_rule(rules, ".pub .thumb"))
 
     def test_pending_pills_look_unfinished(self):

@@ -262,5 +262,54 @@ class RenderPaperTest(unittest.TestCase):
         caption = re.search(r"sails-hook\.mp4.*?<figcaption>(.*?)</figcaption>", body, re.S).group(1)
         self.assertNotRegex(re.sub(r"<[^>]+>", "", caption), r"\d")
 
+    def test_contents_on_a_phone(self):
+        # Codex's design review, chosen by Tianyu (2026-12-06): below 1024 px the side contents list is hidden, so a
+        # phone reader had no way to jump to a section. A native disclosure after the title block lists the same
+        # sections, shown only at those widths, its summary a finger's height.
+        for slug, page in self.html.items():
+            side = re.search(r'<aside class="toc"[^>]*>(.*?)</aside>', page, re.S).group(1)
+            phone = re.search(r'</header>\s*<details class="mobile-toc">\s*<summary>Contents</summary>(.*?)</details>',
+                              page[page.index('<header class="paper-head">'):], re.S)
+            self.assertIsNotNone(phone, slug)
+            self.assertEqual(re.findall(r'href="(#[^"]+)"', phone.group(1)), re.findall(r'href="(#[^"]+)"', side), slug)
+        css = (ROOT / "assets" / "css" / "article.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"\.mobile-toc \{ display: none; \}")
+        narrow = re.search(r"@media \(max-width: 1024px\) \{(.*?)\n\}", css, re.S).group(1)
+        self.assertRegex(narrow, r"\.mobile-toc \{[^}]*display: block")
+        self.assertRegex(narrow, r"\.mobile-toc summary \{[^}]*min-height: 44px")
+
+    def test_credits_and_section_links_readable(self):
+        # Codex's review (2026-12-06): figure credits were #8a8f98, about 3.2:1 on white at caption size, so they take
+        # the captions' own gray. A section's link mark showed only on hover, so a keyboard's focus on it was unseen.
+        css = (ROOT / "assets" / "css" / "article.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"\.credit \{ color: var\(--muted\); \}")
+        self.assertRegex(css, r"h2:focus-within \.anchor \{[^}]*opacity: 1")
+        self.assertRegex(css, r"h2 \.anchor:focus-visible \{[^}]*outline: 2px solid var\(--accent\)")
+
+    def test_full_figure_viewer_is_a_modal_dialog(self):
+        # Codex's review (2026-12-06): the viewer moved focus to Close, but Tab could still reach the page behind it. A
+        # native dialog opened with showModal keeps focus inside and closes on Escape; closing hands focus back.
+        js = (ROOT / "assets" / "js" / "article.js").read_text(encoding="utf-8")
+        self.assertIn("document.createElement('dialog')", js)
+        self.assertIn("viewer.showModal()", js)
+        self.assertIn("viewer.addEventListener('close'", js)
+        self.assertNotIn("viewer.hidden", js)
+        css = (ROOT / "assets" / "css" / "article.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"\.viewer\[open\] \{[^}]*display: flex")
+        base = re.search(r"\.viewer \{([^}]*)\}", css).group(1)
+        self.assertNotIn("display", base)  # a display rule of its own would show the dialog while closed
+
+    def test_clips_have_their_own_controls(self):
+        # Tianyu (2026-12-06): a bar to drag, then, showing a movie's controls, "how about making it like this". The
+        # clips that loop in the text carry the browser's own controls, as the movies do; no script of the site's adds
+        # its own bar.
+        for slug, page in self.html.items():
+            for video in re.findall(r"<video[^>]*>", page):
+                self.assertIn("controls", video, slug)
+        js = (ROOT / "assets" / "js" / "article.js").read_text(encoding="utf-8")
+        css = (ROOT / "assets" / "css" / "article.css").read_text(encoding="utf-8")
+        for gone in ("clipScrubber", "clip-scrub"):
+            self.assertNotIn(gone, js + css)
+
 if __name__ == "__main__":
     unittest.main()

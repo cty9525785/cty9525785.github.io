@@ -102,10 +102,6 @@ class ContentProblemsTest(unittest.TestCase):
 
 
 class PublishedPdfTest(unittest.TestCase):
-    def test_published_cv_is_clean(self):
-        site = load_site(ROOT / "content" / "site.toml")
-        self.assertEqual(pdf_problems(ROOT / site.links["cv"]), [])
-
     def test_catches_phone_postcode_and_metadata(self):
         import fitz  # PyMuPDF
         with tempfile.TemporaryDirectory() as d:

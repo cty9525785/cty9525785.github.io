@@ -158,7 +158,7 @@ svg {
 }
 
 /* Hero */
-/* The round photo with the contact buttons under it, beside the name, role and bio (Tianyu chose option A). */
+/* The round photo with the contact buttons under it, beside the name and bio (Tianyu chose option A). */
 .hero {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
@@ -168,12 +168,13 @@ svg {
   padding-bottom: 40px;
 }
 
-/* Centered over the buttons, and a little narrower than them since the slogan went (Tianyu, 2026-11-30): the
-   largest photo whose column still ends level with the shorter text (.hero .side). */
+/* Centered over the buttons, and narrower than them since the slogan went (Tianyu, 2026-11-30): the largest photo
+   whose column still ends level with the shorter text (.hero .side). 182 px since the role's two lines left the
+   intro (2026-12-06); the text is shortest where the bio's 36em cap holds, 965 to 1079 px wide. */
 .portrait {
   display: block;
-  width: 212px;
-  height: 212px;
+  width: 182px;
+  height: 182px;
   margin: 0 auto;
   border-radius: 50%;
   object-fit: cover;
@@ -203,8 +204,7 @@ svg {
   height: 36px;
 }
 
-/* The name heads the page, as on other researchers' sites (Tianyu, 2026-11-30: no slogan), the role close under it
-   and the bio after a wider gap. */
+/* The name heads the page, as on other researchers' sites (Tianyu, 2026-11-30: no slogan). */
 h1 {
   margin: 0 0 6px;
   font-size: 32px;
@@ -213,29 +213,19 @@ h1 {
   letter-spacing: -0.025em;
 }
 
-.hero .role {
-  margin: 0 0 18px;
-  font-size: 17px;
-  font-weight: 500;
-  line-height: 1.45;
-  color: #5e6e85;
+/* The bio opens by saying the role, so the role's two lines left the intro (Tianyu, 2026-12-06: "yes, remove both
+   lines"); the bio follows the name, as far under it as it was under the role. */
+.hero h1 {
+  margin-bottom: 18px;
 }
 
-/* The lab on a line of its own, without the comma: first on phones (Tianyu: "Bristol robotic lab in a new line"),
-   and at every width since the slogan went, which keeps the text tall enough for the buttons to end level with it. */
-.hero .role .at {
-  display: none;
-}
-
-.hero .role .place {
-  display: block;
-}
-
+/* Darker than the gray details on the page, so the account of the work carries the weight (7.6:1 on white;
+   Codex's review, chosen by Tianyu, 2026-12-06). */
 .bio {
   max-width: 36em;
   margin: 0;
   font-size: 17px;
-  color: var(--muted);
+  color: var(--body);
 }
 
 .bio p {
@@ -312,7 +302,8 @@ h1 {
 /* On a wide screen the bio's 36em left a blank strip in its 800 px column (Tianyu: "why it feels a bit blank on
    this side"): the photo grows and the bio fills the column, so the intro reaches the right edge like the menu and
    the slideshow. At 19 px its lines stay near 75 characters. The photo stays small enough for its column to end
-   level with the text: the name, the role's two lines and nine lines of bio, 417 px (2026-11-30). */
+   level with the text: the name and the bio with its research interests, 414 px (2026-12-06, without the role's
+   lines). */
 @media (min-width: 1080px) {
   .hero {
     grid-template-columns: 264px minmax(0, 1fr);
@@ -326,14 +317,13 @@ h1 {
     letter-spacing: -0.03em;
   }
 
-  .hero .role {
+  .hero h1 {
     margin-bottom: 22px;
-    font-size: 19px;
   }
 
   .portrait {
-    width: 232px;
-    height: 232px;
+    width: 230px;
+    height: 230px;
   }
 
   .bio {
@@ -472,6 +462,7 @@ html:not(.js) .slide + .slide {
   position: absolute;
   inset: 0;
   transition: opacity 0.3s;
+  pointer-events: none;  /* clicks reach the clip's own controls under it (Tianyu, 2026-12-06) */
 }
 
 .hl-media.playing .hl-poster {
@@ -1083,7 +1074,7 @@ footer .contact a {
     padding-right: 20px;
   }
 
-  /* Every tab stays on a phone: the tabs take a row of their own under the name and the CV. */
+  /* Every tab stays on a phone: the tabs take a row of their own under the name. */
   html {
     scroll-padding-top: 100px;
   }
@@ -1096,6 +1087,13 @@ footer .contact a {
     row-gap: 0;
     padding-top: 8px;
     padding-bottom: 14px;
+  }
+
+  /* The name's row keeps the 40 px the CV pill gave it, so that spacing holds without the CV (2026-12-06). */
+  .brand {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
   }
 
   .nav nav {
@@ -1111,8 +1109,8 @@ footer .contact a {
     padding-bottom: 28px;
   }
 
-  /* The intro's two columns open into one: the photo, the name, the role, the buttons, then the bio, which shows
-     four lines until "Read more", so the first screen reaches the research. */
+  /* The intro's two columns open into one: the photo, the name, the buttons, then the bio, which shows four lines
+     until "Read more", so the first screen reaches the research. */
   .hero .side,
   .hero .about {
     display: contents;
@@ -1126,16 +1124,11 @@ footer .contact a {
     margin-bottom: 18.5px;  /* 24 px to the name's letters, as from the header to the photo */
   }
 
-  /* Under the photo, the name and role centered (Tianyu: "Also my name and role to be centered"). */
+  /* Under the photo, the name centered (Tianyu: "Also my name and role to be centered"), as far above the buttons
+     as the role was before it left the intro (2026-12-06). */
   .hero h1 {
     order: 1;
-    text-align: center;
-  }
-
-  .hero .role {
-    order: 2;
     margin-bottom: 22px;
-    font-size: 16px;
     text-align: center;
   }
 
@@ -1412,6 +1405,51 @@ footer .contact a {
     grid-template-columns: 96px 1fr;
     gap: 14px;
     padding: 12px;
+  }
+}
+
+/* A narrow phone (Codex's design review, chosen by Tianyu, 2026-12-06). A paper's thumbnail sits beside its title
+   only, and the authors, citation, summary and links take the card's whole width: at 390 px they ran on beside the
+   thumbnail's column long after the image ended, the title five lines deep. And the first screen of Publications and
+   About me keeps less blank space under the menu. */
+@media (max-width: 480px) {
+  .pub {
+    grid-template-columns: 72px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 0;
+  }
+
+  .pub .txt {
+    display: contents;
+  }
+
+  .pub .thumb {
+    grid-row: 1;
+  }
+
+  .pub .title {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    margin: 0;
+  }
+
+  .pub .txt > :not(.title) {
+    grid-column: 1 / -1;
+  }
+
+  .pub .authors {
+    margin-top: 12px;
+  }
+
+  #publications.band,
+  #experience {
+    padding-top: 36px;
+  }
+
+  #publications .head {
+    gap: 16px;
+    margin-bottom: 24px;
   }
 }
 

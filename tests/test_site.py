@@ -138,17 +138,22 @@ class SiteTest(unittest.TestCase):
             self.assertIn("animation: fonts-in 0s 5s forwards", hold, css)
             self.assertRegex(text, r"@keyframes fonts-in \{\s*to \{\s*opacity: 1;?\s*\}\s*\}", css)
 
-    def test_cv_names_the_prize_as_the_site_does(self):
-        # Tianyu (2026-11-04): the organizer's name for the competition, on the site and in the CV it links to.
-        try:
-            import fitz
-        except ImportError:
-            self.skipTest("PyMuPDF not installed")
-        with fitz.open(ROOT / "files" / "Tianyu-Chen-CV.pdf") as doc:
-            text = re.sub(r"\s+", " ", " ".join(page.get_text() for page in doc))
-        self.assertIn("National Zhou Peiyuan Competition on Mechanics", text)
-        self.assertNotIn("Chou Pei-yuan", text)
-        self.assertIn("National Zhou Peiyuan Competition on Mechanics", (ROOT / "experience.html").read_text(encoding="utf-8"))
+    def test_no_cv_on_the_site(self):
+        # Tianyu (2026-12-06): "if the recuiter sees my cv, it is different from the ones i send on the application
+        # website", then "yes, remove the cv, no need for the line in about me". The application CVs link here, so the
+        # site offers no second one: no PDF, no CV button in the menu. About me and Publications carry the same record.
+        self.assertFalse((ROOT / "files" / "Tianyu-Chen-CV.pdf").exists())
+        self.assertEqual(list((ROOT / "files").glob("*.pdf")), [])  # the papers' own PDFs live under files/papers
+        self.assertNotIn("cv", load_site(ROOT / "content" / "site.toml").links)
+        for path in pages():
+            page = path.read_text(encoding="utf-8")
+            name = path.relative_to(ROOT).as_posix()
+            self.assertNotIn("Tianyu-Chen-CV", page, name)
+            self.assertNotIn('class="cv"', page, name)
+            self.assertNotRegex(page, r"(?i)CV available", name)
+        # The prize keeps the organizer's name on About me (Tianyu, 2026-11-04).
+        about = (ROOT / "experience.html").read_text(encoding="utf-8")
+        self.assertIn("National Zhou Peiyuan Competition on Mechanics", about)
 
     def test_search_engines_get_the_list_of_pages(self):
         # Tianyu (2026-11-10): "it seems google has my site, what's next". The sitemap gives each page by the address its
@@ -161,19 +166,6 @@ class SiteTest(unittest.TestCase):
         self.assertIn("User-agent: *\nAllow: /\n", robots)
         self.assertIn("Sitemap: https://tianyuchen.com/sitemap.xml\n", robots)
         self.assertNotIn("Disallow", robots)
-
-    def test_cv_gives_the_sites_address(self):
-        # Tianyu (2026-11-10), to bring people to the site: none of the CVs gave its address. The link is tagged so GoatCounter
-        # shows visits from the CV (test_pages_name_their_own_address).
-        try:
-            import fitz
-        except ImportError:
-            self.skipTest("PyMuPDF not installed")
-        with fitz.open(ROOT / "files" / "Tianyu-Chen-CV.pdf") as doc:
-            text = " ".join(page.get_text() for page in doc)
-            links = [link.get("uri") for page in doc for link in page.get_links()]
-        self.assertIn("tianyuchen.com", text)
-        self.assertIn("https://tianyuchen.com/?campaign=cv", links)
 
     def test_pages_name_their_own_address(self):
         # Tianyu (2026-11-01): "how can i count click of my website from different source, like google scholar and
